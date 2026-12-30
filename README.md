@@ -4,7 +4,7 @@ Explore 59 small operations research problems, 16 interactive algorithm labs, a 
 
 ## License
 
-Optimization Atlas is licensed under the [Apache License 2.0](LICENSE). Third-party materials retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md).
+The Harumi artwork in [brand/](brand/NOTICE.txt) is reserved and excluded from the code license. Optimization Atlas code is licensed under the [Apache License 2.0](LICENSE). Third-party materials retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Local preview
 
@@ -48,3 +48,9 @@ These examples use small integer data and bounded search. Enumeration grows rapi
 - test.cjs checks site structure, metadata, internal links, finder matches, solver edge cases and lab invariants. tests/ contains the numerical checks.
 
 Run `node tests/sliders.cjs` after building to check the rendered results of all supported slider states in jsdom.
+
+## Cloudflare Pages
+
+The official site uses the GitHub integration with production branch `main`, project root at the repository root, build command `npm run pages` and output directory `dist`. Use Node 24. A failed check stops the build. GitHub Actions separately runs numerical verification.
+
+The Pages command targets https://atlas.harumi.io and includes the reserved Harumi artwork. For forks, use `npm run check` and set `ATLAS_ORIGIN` to your own site origin. The normal build uses the text title and CSS illustration.

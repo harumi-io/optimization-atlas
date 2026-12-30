@@ -1,0 +1,7 @@
+Copyright Harumi. All rights reserved.
+
+The Harumi logo (harumi.svg), symbol (symbol.svg) and illustration
+(lakeside-mill-1800.webp) are excluded from the Apache 2.0 license.
+Their inclusion in this repository does not grant permission to use
+Harumi's trademarks or redistribute these assets. Forks should keep
+the default unbranded build or supply their own artwork.

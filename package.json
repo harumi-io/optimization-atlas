@@ -3,7 +3,8 @@
     "build": "node build.cjs",
     "test": "node test.cjs",
     "check": "npm run build && npm test",
-    "verify": "python tests/oracles.py && python tests/verify.py"
+    "verify": "python tests/oracles.py && python tests/verify.py",
+    "pages": "ATLAS_ORIGIN=https://atlas.harumi.io ATLAS_BRAND=harumi npm run check && node tests/sliders.cjs"
   },
   "name": "optimization-atlas",
   "private": true,

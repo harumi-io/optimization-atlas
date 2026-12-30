@@ -136,3 +136,20 @@ assert.throws(() =>
   solve({ c: { a: 1 }, rows: [[["a", "a"], [1, 2], "=", 1]] }),
 );
 assert.throws(() => solve({ c: { a: 1 }, rows: [[["b"], [1], "=", 1]] }));
+
+const repo = "https://github.com/harumi-io/optimization-atlas";
+for (const url of [...urls, new URL("/saved/", urls[0]).href]) {
+  const html = fs.readFileSync(
+    "dist" + new URL(url).pathname + "index.html",
+    "utf8",
+  );
+  for (const href of [repo, repo + "/blob/main/CONTRIBUTING.md"])
+    assert(html.includes('href="' + href + '"'), url);
+  if (process.env.ATLAS_BRAND === "harumi") {
+    assert(
+      html.includes('src="/harumi.svg"') && html.includes('href="/symbol.svg"'),
+      url,
+    );
+    assert(url.startsWith("https://atlas.harumi.io/"), url);
+  }
+}

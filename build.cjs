@@ -9,8 +9,17 @@ const read = (p) => fs.readFileSync(p, "utf8"),
   };
 const origin = new URL(process.env.ATLAS_ORIGIN || "http://localhost:8000")
   .origin;
-const template = read("template.html"),
-  code = source();
+const branded = process.env.ATLAS_BRAND === "harumi";
+let template = read("template.html");
+const code = source();
+if (branded) {
+  template = template
+    .replace("</head>", '<link rel="icon" href="/symbol.svg"></head>')
+    .replace(
+      '<span class="wordmark">Optimization Atlas</span>',
+      '<img src="/harumi.svg" width="139" alt="Harumi">',
+    );
+}
 const math = require("katex");
 write("dist/atlas.js", code);
 for (let f of ["theme.css", "style.css"])
@@ -23,6 +32,35 @@ write(
       .map((f) => '<p><a href="' + f + '">' + f + "</a></p>")
       .join("") +
     "</html>",
+);
+if (branded) {
+  for (const asset of ["harumi.svg", "symbol.svg", "lakeside-mill-1800.webp"])
+    fs.copyFileSync("brand/" + asset, "dist/" + asset);
+  fs.copyFileSync("brand/NOTICE.txt", "dist/notices/Harumi.txt");
+  fs.appendFileSync(
+    "dist/style.css",
+    '\n.hero:before{background:url("/lakeside-mill-1800.webp") center 52%/cover}\n',
+  );
+  const notices = "dist/notices/index.html";
+  write(
+    notices,
+    read(notices).replace(
+      "</html>",
+      '<p><a href="Harumi.txt">Harumi artwork</a></p></html>',
+    ),
+  );
+} else {
+  for (const asset of [
+    "harumi.svg",
+    "symbol.svg",
+    "lakeside-mill-1800.webp",
+    "notices/Harumi.txt",
+  ])
+    fs.rmSync("dist/" + asset, { force: true });
+}
+write(
+  "dist/404.html",
+  '<!doctype html><html lang="en"><meta charset="utf-8"><title>Page not found</title><h1>Page not found</h1><a href="/">Optimization Atlas</a></html>',
 );
 const kdir = "node_modules/katex/dist/";
 for (let f of ["katex.min.js", "katex.min.css", "fonts"])

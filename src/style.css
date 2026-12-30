@@ -974,3 +974,100 @@ select {
 .top .wordmark {
   letter-spacing: -0.04em;
 }
+
+.repo-actions,
+.repo-actions a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.repo-actions a {
+  border: 1px solid var(--sage);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font:
+    600 14px/1.4 Instrument,
+    sans-serif;
+}
+.repo-actions a:first-child {
+  background: var(--evergreen);
+  border-color: var(--evergreen);
+  color: var(--ivory);
+}
+.repo-actions a:hover {
+  background: var(--dew);
+}
+.repo-actions a:first-child:hover {
+  background: var(--pine);
+}
+.repo-actions a:focus-visible {
+  outline: 3px solid var(--oxide);
+  outline-offset: 3px;
+}
+@media (max-width: 1280px) {
+  .top nav {
+    gap: 16px;
+    font-size: 14px;
+  }
+  .top nav svg {
+    display: none;
+  }
+  .top img {
+    width: 110px;
+  }
+}
+@media (max-width: 960px) {
+  header .top {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    height: auto;
+    padding: 12px 0 0;
+    row-gap: 5px;
+  }
+  header .top nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-content: space-between;
+    gap: 3px;
+    font-size: clamp(11px, 3.35vw, 14px);
+  }
+  .repo-actions {
+    justify-self: end;
+  }
+}
+@media (max-width: 460px) {
+  .repo-actions a {
+    font-size: 12px;
+    padding: 8px 9px;
+    gap: 4px;
+  }
+  .repo-actions {
+    gap: 5px;
+  }
+  .top img {
+    width: 87px;
+  }
+}
+@media (max-width: 365px) {
+  .repo-actions a {
+    padding: 7px;
+  }
+  .repo-actions a:last-child svg {
+    display: none;
+  }
+  .top img {
+    width: 76px;
+  }
+}
+
+@media (max-width: 960px) {
+  .top .wordmark {
+    font-size: clamp(14px, 4.4vw, 26px);
+  }
+}
+@media (max-width: 560px) {
+  .top a:has(.wordmark) {
+    max-width: 6em;
+  }
+}

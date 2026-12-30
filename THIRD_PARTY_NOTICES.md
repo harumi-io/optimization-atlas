@@ -9,6 +9,6 @@ The build copies unmodified runtime files from the npm packages pinned in packag
 | Newsreader Latin variable | [Fontsource 6.0.2](https://www.npmjs.com/package/@fontsource-variable/newsreader/v/6.0.2) | SIL OFL 1.1, notices/newsreader-OFL.txt |
 | Instrument Sans Latin variable | [Fontsource 6.0.0](https://www.npmjs.com/package/@fontsource-variable/instrument-sans/v/6.0.0) | SIL OFL 1.1, notices/instrument-sans-OFL.txt |
 
-Build and verification dependencies are installed separately. Do not distribute node_modules or a Python virtual environment. External reading links do not bundle the referenced works. Brand artwork and the original hero painting are excluded. No trademark permission is implied.
+Build and verification dependencies are installed separately. Do not distribute node_modules or a Python virtual environment. External reading links do not bundle the referenced works. The optional Harumi artwork is excluded from Apache 2.0. See [brand/NOTICE.txt](brand/NOTICE.txt). No trademark permission is implied.
 
 References include the [OFL text](https://openfontlicense.org/open-font-license-official-text/) and [KaTeX repository](https://github.com/KaTeX/KaTeX).
