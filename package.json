@@ -1,0 +1,20 @@
+{
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node test.cjs",
+    "check": "npm run build && npm test",
+    "verify": "python tests/oracles.py && python tests/verify.py"
+  },
+  "name": "optimization-atlas",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "@fontsource-variable/instrument-sans": "6.0.0",
+    "@fontsource-variable/newsreader": "6.0.2",
+    "jsdom": "27.4.0",
+    "katex": "0.19.5",
+    "prettier": "3.10.3"
+  }
+}

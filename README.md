@@ -1,2 +1,50 @@
-# optimization-atlas
-Interactive operations research reference with 59 optimization problems, 16 algorithm labs and runnable Python examples.
+# Optimization Atlas
+
+Explore 59 small operations research problems, 16 interactive algorithm labs, a problem finder and a map of related models. The static site runs examples locally. No API keys or solver services are required.
+
+## License
+
+Optimization Atlas is licensed under the [Apache License 2.0](LICENSE). Third-party materials retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md).
+
+## Local preview
+
+Use Node 24 and Python 3.12 from the repository root.
+
+```sh
+npm ci --ignore-scripts
+npm run check
+python -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Open http://localhost:8000/. For hosting at a domain root, set ATLAS_ORIGIN to the full HTTPS origin before running npm run build. Deploy only dist/ including notices/. Paths assume a domain root. A GitHub Pages project subpath requires changes. Use a fresh build directory for releases to avoid carrying over stale assets.
+
+## Numerical verification
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-test.txt
+npm run verify
+```
+
+The suite uses the same generator and export functions as the site. It executes generated Python from this checkout, so only run trusted code. SciPy/HiGHS checks feasibility and objective across the supported integer slider ranges. Separate references check the optimum for the 34 problems that preprocess alternatives or routes, plus TSP. They share some instance data, not generated candidate lists. The default scripts run in plain Python, Pyomo with HiGHS and OR-Tools CP-SAT.
+
+## Understand a download
+
+Download both the JSON and the Python script for the same settings into one directory. In JSON, c maps binary variables to objective coefficients, max sets direction, and each row contains variable names, coefficients, sense and right-hand side. The model is a snapshot. Change the slider and export again to regenerate it.
+
+- binary (25 problems) uses direct binary constraints, sometimes with generated patterns or auxiliary variables.
+- route-cover (3) chooses routes that cover each customer exactly once. Each feasible customer subset retains one cheapest route. This reduction assumes independent routes and additive costs.
+- enumerated-plan (31) chooses one alternative from a precomputed list. The mathematical explanation describes how alternatives are built. The Python scripts optimize over the list.
+
+These examples use small integer data and bounded search. Enumeration grows rapidly. Algorithm labs illustrate individual steps, including heuristics with no optimality guarantee.
+
+## Source map
+
+- scripts.json lists source order. shared.cjs assembles a classic script with shared scope. build.cjs prerenders HTML using jsdom, KaTeX and local project code.
+- src/model.js and src/content.js define the first nine problems. src/registry.js registers the remaining families from routes, scheduling, production, networks, selection and location.
+- src/solver.js performs binary search with bounds. src/notes.js adds companion equations. src/export.js generates Python.
+- src/app.js handles the UI. Algorithms and matching live in src/algorithms.js and src/finder.js.
+- test.cjs checks site structure, metadata, internal links, finder matches, solver edge cases and lab invariants. tests/ contains the numerical checks.
+
+Run `node tests/sliders.cjs` after building to check the rendered results of all supported slider states in jsdom.
