@@ -5,8 +5,12 @@ const $ = (s) => document.querySelector(s),
     ["shell", "oxide"],
     ["mist", "marine"],
   ],
-  theme = (k) => {
-    let [b, i] = palette[k % 3];
+  // One palette index per item, ordered so that cards side by side or stacked
+  // in the three-column grid never share a color. Extend when adding items.
+  tones = "10102021202010121002121002121010202110202110202120212120201",
+  labTones = "1020122011221002",
+  theme = (k, order = tones) => {
+    let [b, i] = palette[order[k] ?? k % 3];
     return 'style="--bg:var(--' + b + ");--ink:var(--" + i + ')"';
   };
 const paths = {
@@ -59,7 +63,7 @@ function draw(k, n, x, full = false) {
   let svg = "",
     ink = "currentColor",
     light = "#fffdf6",
-    accent = ["#c06b3b", "#99441f", "#516f91"][k % 3],
+    accent = ["#c06b3b", "#99441f", "#516f91"][tones[k]],
     I = seq(n),
     J = seq(6);
   const line = ([a, b], [c, d], active = true) =>
