@@ -1230,7 +1230,7 @@ const labs = (() => {
     timer = null;
   }
   function home() {
-    document.title = "Algorithms | Optimization Atlas";
+    document.title = lang("Algorithms","Algoritmos")+" | Optimization Atlas";
     main.innerHTML = `<section class=hero><div class=wrap><h1>Algorithms</h1><p>Follow each decision, change the inputs and see how 16 optimization algorithms work.</p></div></section><div class="wrap page"><h2>Exact methods, relaxations and bounds</h2><div class="grid labgrid"></div><h2>Metaheuristics</h2><p>Explore eight approaches to the same eight-stop tour.</p><div class="grid labgrid"></div><div id=compare></div></div>`;
     document.querySelectorAll(".labgrid").forEach(
       (el, j) =>
@@ -1270,6 +1270,7 @@ const labs = (() => {
           )}</div><b>${best} · ${fmt(100 * (best / optimum - 1))}% gap</b></div>`;
         })
         .join("")}</div>`;
+    localize($("#compare"));
   }
   function paint() {
     let f = steps[frame],
@@ -1286,6 +1287,7 @@ const labs = (() => {
       .join(
         "",
       )}</div><h3>${f.title}</h3><p>${f.msg}</p><p class=muted>${f.detail}</p>`;
+    localize($(".labstage"));
   }
   function seek(v) {
     stop();
@@ -1330,8 +1332,8 @@ const labs = (() => {
       limit,
       models,
     ] = catalog[index];
-    document.title = name + " — Interactive Guide | Optimization Atlas";
-    main.innerHTML = `<div class="wrap page lab" ${theme(index, labTones)}><div class=flex><a class=textlink href="#algorithms">All algorithms</a><span class=tag>${type}</span></div><h1>${name}</h1><p class=lead>${desc}</p><div class="split labstage"><div class=panel><div id=diagram class=art></div><div class=flex><strong id=stepNo></strong><button id=rate class=btn>1×</button></div><input type=range id=scrub aria-label="Algorithm step" min=0><div class="flex player"><button class=btn id=back>Back</button><button class="btn on" id=play>Play</button><button class=btn id=next>Next</button><button class=textlink id=restart>Restart</button></div></div><div class=notes><label for=parameter class=flex><b>${label}</b><output id=paramout></output></label><input id=parameter type=range min="${min}" max="${max}" value="${def}"><div class=flex><button id=restore class=textlink>Reset inputs</button>${index === 3 || (index >= 5 && index <= 10) ? "<span id=seed></span><button id=newseed class=textlink>Change seed</button>" : ""}</div><div id=reading aria-live=polite></div></div></div><div class=guide>${[setup + (index >= 3 && index <= 5 ? " The orange trace shows distance over time. The dotted baseline marks the exact minimum." : ""), rule, limit].map((p, j) => `<div><h3>${["The example", "Decision rule", "Reading the result"][j]}</h3><p>${p}</p></div>`).join("")}</div><h2>Related problems</h2><div class=tabs>${models.map((i) => `<a class=btn href="#${ids[i]}">${names[i]}</a>`).join("")}</div></div>`;
+    document.title = name + lang(" — Interactive Guide"," — Guia interativo")+" | Optimization Atlas";
+    main.innerHTML = `<div class="wrap page lab" ${theme(index, labTones)}><div class=flex><a class=textlink href="#algorithms">All algorithms</a><span class=tag>${type}</span></div><h1>${name}</h1><p class=lead>${desc}</p><div class="split labstage"><div class=panel><div id=diagram class=art></div><div class=flex><strong id=stepNo></strong><button id=rate class=btn>1×</button></div><input type=range id=scrub aria-label="Algorithm step" min=0><div class="flex player"><button class=btn id=back>Back</button><button class="btn on" id=play>Play</button><button class=btn id=next>Next</button><button class=textlink id=restart>Restart</button></div></div><div class=notes><label for=parameter class=flex><b>${label}</b><output id=paramout></output></label><input id=parameter type=range min="${min}" max="${max}" value="${def}"><div class=flex><button id=restore class=textlink>Reset inputs</button>${index === 3 || (index >= 5 && index <= 10) ? "<span id=seed></span><button id=newseed class=textlink>Change seed</button>" : ""}</div><div id=reading aria-live=polite></div></div></div><div class=guide>${[setup + (!pt && index >= 3 && index <= 5 ? " The orange trace shows distance over time. The dotted baseline marks the exact minimum." : ""), rule, limit].map((p, j) => `<div><h3>${["The example", "Decision rule", "Reading the result"][j]}</h3><p>${p}</p></div>`).join("")}</div><h2>Related problems</h2><div class=tabs>${models.map((i) => `<a class=btn href="#${ids[i]}">${names[i]}</a>`).join("")}</div></div>`;
     $("#parameter").oninput = reset;
     $("#scrub").oninput = (e) => seek(e.target.value);
     $("#back").onclick = () => seek(frame - 1);

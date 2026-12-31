@@ -83,8 +83,10 @@ for (let [font, axis, out] of [
 const render = new vm.Script(
   code + "\n;({ids,names,copy,families,catalog:labs.catalog,routeURL,finder})",
 );
-function page(key) {
+function page(key,br=false) {
   const { document, html, close } = parseHTML(template);
+  const locale=br?"pt-BR":"en";
+  document.documentElement.lang=locale;
   document.body.dataset.page = key;
   const env = {
     document,
@@ -128,6 +130,11 @@ function page(key) {
           al[0] +
           " with adjustable inputs and an interactive visualization."
         : document.querySelector("main p").textContent;
+  if(br){
+    title=key==="library"?"Optimization Atlas | Modelos interativos de pesquisa operacional":h+(i>=0?" — Modelo e exemplo em Python":al?" — Guia interativo":"")+" | Optimization Atlas";
+    if(i>=0) desc=copy[i][0]+" Explore a formulação de "+names[i]+" e baixe exemplos em Python, Pyomo e OR-Tools.";
+    if(al) desc=al[3]+" Experimente "+al[0]+" com parâmetros ajustáveis e uma visualização passo a passo.";
+  }
   document.title = title;
   document
     .querySelector("meta[name=description]")
@@ -139,6 +146,8 @@ function page(key) {
     return e;
   };
   tag("link", { rel: "canonical", href: url });
+  const routePath = routeURL(key).replace(/^\/pt-br\//,"/");
+  for(const hreflang of ["en","pt-BR","x-default"]) tag("link",{rel:"alternate",hreflang,href:origin+(hreflang==="pt-BR"?"/pt-br":"")+routePath});
   for (let [k, v] of Object.entries({
     title,
     description: desc,
@@ -161,17 +170,17 @@ function page(key) {
       name: h,
       url,
       description: desc,
-      inLanguage: "en",
+      inLanguage: locale,
       isPartOf: {
         "@type": "WebSite",
         name: "Optimization Atlas",
-        url: origin + "/",
+        url: origin + routeURL("library"),
       },
     },
   ];
   if (key !== "library") {
-    let levels = [["Optimization Atlas", origin + "/"]];
-    if (al) levels.push(["Algorithms", origin + "/algorithms/"]);
+    let levels = [["Optimization Atlas", origin + routeURL("library")]];
+    if (al) levels.push([br?"Algoritmos":"Algorithms", origin + routeURL("algorithms")]);
     levels.push([h, url]);
     graph.push({
       "@type": "BreadcrumbList",
@@ -192,16 +201,18 @@ function page(key) {
   return { url, ids, catalog, finder, names };
 }
 let { url, ids, catalog, finder, names } = page("library"),
-  urls = [url];
+  urls = [url,page("library",true).url];
 for (let k of [
+  "learning-paths",
+  ...["foundations","production","logistics","location"].map(id=>"learning-paths/"+id),
   "finder",
   "map",
   "algorithms",
   ...ids,
   ...catalog.map((a) => "algorithms/" + a[1]),
 ])
-  urls.push(page(k).url);
-page("saved");
+  urls.push(page(k).url,page(k,true).url);
+page("saved");page("saved",true);
 write(
   "dist/sitemap.xml",
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
