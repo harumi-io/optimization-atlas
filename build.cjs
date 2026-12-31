@@ -90,7 +90,7 @@ for (let [font, axis, out] of [
     "dist/" + out + ".woff2",
   );
 const render = new vm.Script(
-  code + "\n;({ids,names,copy,families,catalog:labs.catalog,routeURL,finder})",
+  code + "\n;({ids,names,copy,families,catalog:labs.catalog,routeURL,finder,trackIds:tracks.map(t=>t[0])})",
 );
 function page(key,br=false) {
   const { document, html, close } = parseHTML(template);
@@ -111,7 +111,7 @@ function page(key,br=false) {
       },
     },
   };
-  const { ids, names, copy, families, catalog, routeURL, finder } =
+  const { ids, names, copy, families, catalog, routeURL, finder, trackIds } =
     render.runInNewContext(env);
   const i = ids.indexOf(key),
     al = catalog.find((a) => "algorithms/" + a[1] === key),
@@ -207,13 +207,14 @@ function page(key,br=false) {
   });
   write("dist" + routeURL(key) + "index.html", html());
   close();
-  return { url, ids, catalog, finder, names };
+  return { url, ids, catalog, finder, names, trackIds };
 }
-let { url, ids, catalog, finder, names } = page("library"),
+let { url, ids, catalog, finder, names, trackIds } = page("library"),
   urls = [url,page("library",true).url];
 for (let k of [
   "learning-paths",
-  ...["foundations","production","logistics","location"].map(id=>"learning-paths/"+id),
+  "linear-programming",
+  ...trackIds.map(id=>"learning-paths/"+id),
   "finder",
   "map",
   "algorithms",

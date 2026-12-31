@@ -4,7 +4,7 @@ const fs = require("node:fs"),
 const urls = [
   ...fs.readFileSync("dist/sitemap.xml", "utf8").matchAll(/<loc>(.*?)<\/loc>/g),
 ].map((m) => m[1]);
-assert.equal(new Set(urls).size, 168);
+assert.equal(new Set(urls).size, 180);
 const assets = ["atlas.js", "theme.css", "style.css"].map((file) => {
   const bytes = fs.readFileSync("dist/" + file);
   const version = require("node:crypto").createHash("sha256").update(bytes).digest("hex").slice(0, 16);
@@ -61,8 +61,8 @@ for (let url of urls) {
     assert(d.querySelectorAll('a[href^="/algorithms/"]').length > 1, url);
   close();
 }
-assert.equal(titles.size, 168);
-assert.equal(descriptions.size, 168);
+assert.equal(titles.size, 180);
+assert.equal(descriptions.size, 180);
 console.log(
   "URLs, links, titles, descriptions",
   urls.length,

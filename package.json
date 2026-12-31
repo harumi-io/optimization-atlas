@@ -1,7 +1,7 @@
 {
   "scripts": {
     "build": "node build.cjs",
-    "test": "node tests/catalog.mjs && node test.cjs",
+    "test": "node tests/catalog.mjs && node tests/linear.cjs && node test.cjs",
     "check": "npm run build && npm test",
     "verify": "python tests/oracles.py && python tests/verify.py",
     "pages": "ATLAS_ORIGIN=https://atlas.harumi.io ATLAS_BRAND=harumi npm run check && node tests/sliders.cjs"

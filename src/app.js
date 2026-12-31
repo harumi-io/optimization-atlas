@@ -515,6 +515,7 @@ function routeURL(t) {
   return (pt ? "/pt-br" : "") + baseRoute(t);
 }
 function baseRoute(t) {
+  if(t===linearLab.key)return "/linear-programming/";
   if(t === pathRoot || tracks.some(a=>t===pathRoot+"/"+a[0]))return "/"+t+"/";
   let [key, query] = t.split("?"),
     i = ids.indexOf(key);
@@ -610,6 +611,7 @@ function route() {
   langLink.setAttribute("aria-label",lang("Português do Brasil","English"));
   $("nav").append(langLink);
   if(page.split("/")[0]===pathRoot) pathsPage();
+  else if (page === linearLab.key) linearLab.view();
   else if (page === "finder") finder.show();
   else if (page.split("/")[0] === "algorithms") {
     labs.open(page);
