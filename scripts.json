@@ -1,4 +1,5 @@
 [
+  "catalog",
   "model",
   "solver",
   "content",
@@ -9,9 +10,11 @@
   "networks",
   "selection",
   "location",
+  "validate-catalog",
   "notes",
   "algorithms",
   "finder",
   "export",
+  "bookmarks",
   "app"
 ]

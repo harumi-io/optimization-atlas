@@ -1,5 +1,6 @@
 const workTypes = [
   [
+    "job-shop-scheduling",
     "Job Shop Scheduling",
     ["Job A first operation", 1, 10, 5],
     "hours",
@@ -7,11 +8,12 @@ const workTypes = [
     "A and C need the mill before the lathe. B follows the reverse route. Each machine handles one operation at a time. The example tries all machine orders and discards precedence cycles.",
     "Cᵢₚ is completion time of job i in the earliest schedule for machine orders p.",
     "@max_i C_{ip}",
-    2,
+    "parallel-machines",
     "Each job now visits multiple machines in a prescribed order.",
     "JSSP",
   ],
   [
+    "permutation-flow-shop",
     "Permutation Flow Shop",
     ["Job B on machine 2", 1, 12, 6],
     "hours",
@@ -19,11 +21,12 @@ const workTypes = [
     "All orders go through printing and then curing. Both machines process the orders in the same sequence. The curing machine waits whenever the next print is unfinished.",
     "Cᵢₚ is completion on the second machine under common order p.",
     "@max_i C_{ip}",
-    17,
+    "job-shop-scheduling",
     "Every job follows the same route and both machines share an order.",
     "PFSP",
   ],
   [
+    "total-weighted-tardiness",
     "Total Weighted Tardiness",
     ["Job C priority", 1, 12, 5],
     "weighted hours late",
@@ -31,11 +34,12 @@ const workTypes = [
     "One line processes all jobs without interruption. Only positive lateness incurs a penalty. A high priority can move a long task ahead of several short ones.",
     "Cᵢₚ is completion time, dᵢ the deadline and wᵢ the hourly penalty.",
     "@sum_i w_i@max(0,C_{ip}-d_i)",
-    16,
+    "minimum-latency",
     "Both price delay. Here the clock starts counting penalties at the deadline.",
     "TWT",
   ],
   [
+    "sequence-dependent-setups",
     "Sequence-Dependent Setups",
     ["Cleaning time B to C", 1, 14, 9],
     "setup hours",
@@ -43,11 +47,12 @@ const workTypes = [
     "Switching between paint colors takes different amounts of cleaning. The first batch starts clean and no final cleanup is charged.",
     "sᵢⱼ is the cost of a directed transition from batch i to j in sequence p.",
     "@sum_{(i,j)@in p}s_{ij}",
-    0,
+    "tsp",
     "A batch transition plays the role of a directed travel leg on an open path.",
     "changeover",
   ],
   [
+    "maximum-lateness",
     "Maximum Lateness",
     ["Job D due date", 2, 22, 10],
     "hours of maximum lateness",
@@ -55,11 +60,12 @@ const workTypes = [
     "A repair bench processes four orders. The worst lateness measures how far the schedule would need to shift to keep every promise. Negative values mean all jobs finish early.",
     "The largest completion time minus its own due date determines the score, regardless of job order.",
     "@max_i(C_{ip}-d_i)",
-    19,
+    "total-weighted-tardiness",
     "The largest signed delay replaces the sum of weighted late hours.",
     "EDD",
   ],
   [
+    "weighted-interval-scheduling",
     "Weighted Interval Scheduling",
     ["Value of booking C", 1, 20, 9],
     "revenue units",
@@ -67,11 +73,12 @@ const workTypes = [
     "One test chamber can accept a subset of fixed bookings. A booking ending when another starts causes no conflict.",
     "Binary xᵢ accepts a booking worth vᵢ. E contains overlapping pairs.",
     "@max@ &@sum_i v_i x_i@@&x_i+x_j@le1 &&(i,j)@in E@@&x_i@in@{0,1@}",
-    1,
+    "knapsack",
     "Time conflicts replace the single weight budget.",
     "interval selection",
   ],
   [
+    "shift-scheduling",
     "Shift Scheduling",
     ["Midday staffing need", 1, 5, 3],
     "wage units",
@@ -79,11 +86,12 @@ const workTypes = [
     "A warehouse can hire each of six available workers for one fixed shift. Overstaffing is allowed. A longer shift can replace two short ones.",
     "Shift i covers hours Hᵢ and costs wᵢ. Binary xᵢ hires that worker. Demand at hour t is bₜ.",
     "@min@ &@sum_i w_i x_i@@&@sum_{i:t@in H_i}x_i@ge b_t &&@forall t@@&x_i@in@{0,1@}",
-    7,
+    "set-cover",
     "Covering an hour can require several overlapping shifts.",
     "workforce rostering",
   ],
   [
+    "project-crashing",
     "Project Crashing",
     ["Project deadline", 8, 14, 10],
     "expediting cost",
@@ -91,14 +99,16 @@ const workTypes = [
     "After activity A, teams run B and C in parallel. The final activity waits for both. Each activity can be expedited once. Saving time on a shorter branch may leave the finish date unchanged.",
     "The four activities are A through D. The deadline is H days. Binary xᵢ buys a reduction rᵢ at cost cᵢ. Both project paths P must finish within H days.",
     "@min@ &@sum_i c_i x_i@@&@sum_{i@in P}(t_i-r_ix_i)@le H&&@forall P@@&x_i@in@{0,1@}",
-    17,
+    "job-shop-scheduling",
     "Both models enforce precedence. Crashing also changes processing times.",
     "CPM",
   ],
 ];
 workTypes.forEach(
-  ([title, param, u, desc, story, vars, eq, rel, link, alias], t) =>
+  ([id, title, param, u, desc, story, vars, eq, rel, link, alias]) => {
+    const t = slotFor(id) - slotFor("job-shop-scheduling");
     entry(
+      id,
       "Scheduling",
       title,
       param,
@@ -288,5 +298,6 @@ workTypes.forEach(
         });
       },
       alias,
-    ),
+    );
+  },
 );

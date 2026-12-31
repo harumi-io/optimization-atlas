@@ -1,5 +1,6 @@
 const graphTypes = [
   [
+    "minimum-spanning-tree",
     "Minimum Spanning Tree",
     ["Cost of B–E", 1, 13, 5],
     "cost units",
@@ -7,11 +8,12 @@ const graphTypes = [
     "A utility lays fiber between six substations. Connecting every substation requires five links without cycles. An expensive crossing can make a longer detour cheaper.",
     "Each plan p is a connected set of five edges with costs cₑ.",
     planEq("@sum_{e@in p}c_e"),
-    6,
+    "shortest-path",
     "A tree connects all sites. A shortest path focuses on two.",
     "MST",
   ],
   [
+    "maximum-flow",
     "Maximum Flow",
     ["Capacity A–B", 1, 8, 4],
     "units shipped",
@@ -19,11 +21,12 @@ const graphTypes = [
     "A terminal sends loads through two corridors with a transfer link between them. Each road is one-way and intermediate nodes cannot store cargo.",
     "Each plan p conserves integer flow at B, C, D and E within arc capacities. f is the volume on each arc.",
     planEq("f_{AB}+f_{AC}", true),
-    6,
+    "shortest-path",
     "A flow can split over multiple paths when a single road is full.",
     "max flow",
   ],
   [
+    "minimum-cost-flow",
     "Minimum-Cost Flow",
     ["Required volume", 1, 8, 6],
     "shipping cost",
@@ -31,11 +34,12 @@ const graphTypes = [
     "A shipper must route a given quantity from A to F. Low-cost corridors fill up first. The model accounts for capacity and cost on every arc.",
     "Each plan p conserves flow, respects capacities and delivers the required volume. Arc a costs cₐ per unit.",
     planEq("@sum_a c_a f_{ap}"),
-    36,
+    "maximum-flow",
     "Fixing the volume allows the model to optimize the cost of moving it.",
     "MCF transshipment",
   ],
   [
+    "minimum-cut",
     "Minimum Cut",
     ["Capacity A–B", 1, 8, 5],
     "cut capacity",
@@ -43,11 +47,12 @@ const graphTypes = [
     "An operator wants to identify network bottlenecks. A cut places A and F on opposite sides and counts only arcs leaving the source side.",
     "Plan S includes A and excludes F. Each arc has capacity uᵢⱼ.",
     planEq("@sum_{i@in S,j@notin S}u_{ij}"),
-    36,
+    "maximum-flow",
     "For the same capacities, the minimum cut equals the maximum flow.",
     "min cut",
   ],
   [
+    "maximum-weight-matching",
     "Maximum Weight Matching",
     ["Value B–E", 1, 20, 12],
     "benefit units",
@@ -55,11 +60,12 @@ const graphTypes = [
     "Each team can share equipment with at most one other team. A pair earns the benefit marked on its link.",
     "Binary xₑ selects an edge of weight wₑ. Incident edges share a vertex.",
     "@max@ &@sum_e w_e x_e@@&@sum_{e@ni i}x_e@le1 &&@forall i@@&x_e@in@{0,1@}",
-    5,
+    "assignment",
     "Assignment is a matching with two sides and full participation.",
     "pairing",
   ],
   [
+    "minimum-vertex-cover",
     "Minimum Vertex Cover",
     ["Cost of B", 1, 16, 5],
     "monitoring cost",
@@ -67,11 +73,12 @@ const graphTypes = [
     "Installing a sensor at a junction monitors every adjacent pipe. High installation costs may justify using several other junctions.",
     "Binary xᵢ selects a vertex of cost wᵢ. Every edge must touch a selected vertex.",
     "@min@ &@sum_i w_i x_i@@&x_i+x_j@ge1 &&ij@in E@@&x_i@in@{0,1@}",
-    7,
+    "set-cover",
     "Each vertex covers the set of its incident edges.",
     "weighted vertex cover",
   ],
   [
+    "maximum-independent-set",
     "Maximum Independent Set",
     ["Benefit of B", 1, 16, 9],
     "benefit units",
@@ -79,11 +86,12 @@ const graphTypes = [
     "Adjacent transmitters interfere. Each active site brings a benefit, but both ends of an interference link cannot operate together.",
     "Binary xᵢ activates a vertex of weight wᵢ. An edge denotes conflict.",
     "@max@ &@sum_i w_i x_i@@&x_i+x_j@le1 &&ij@in E@@&x_i@in@{0,1@}",
-    40,
+    "minimum-vertex-cover",
     "The vertices outside a vertex cover form an independent set.",
     "stable set",
   ],
   [
+    "maximum-weight-clique",
     "Maximum Weight Clique",
     ["Benefit of B", 1, 16, 7],
     "benefit units",
@@ -91,11 +99,12 @@ const graphTypes = [
     "A manufacturer needs devices that can all communicate directly with one another. Each device contributes a different benefit.",
     "Binary xᵢ selects a device. Missing links prohibit simultaneous selection.",
     "@max@ &@sum_i w_i x_i@@&x_i+x_j@le1 &&i<j,ij@notin E@@&x_i@in@{0,1@}",
-    41,
+    "maximum-independent-set",
     "A clique becomes an independent set when edges and missing edges exchange roles.",
     "clique",
   ],
   [
+    "graph-coloring",
     "Graph Coloring",
     ["Active links", 3, 10, 8],
     "channels",
@@ -103,11 +112,12 @@ const graphTypes = [
     "Wireless access points sharing an edge must use different channels. Activating a new interference link may require another channel.",
     "Each p partitions vertices into independent groups. Kₚ counts distinct channels.",
     planEq("K_p"),
-    41,
+    "maximum-independent-set",
     "Each color class is an independent set.",
     "chromatic number",
   ],
   [
+    "maximum-cut",
     "Maximum Cut",
     ["Weight B–E", 1, 20, 10],
     "crossing weight",
@@ -115,14 +125,16 @@ const graphTypes = [
     "A factory alternates maintenance crews across two shifts. Connected sites benefit from having staff on different shifts. Each crossing link earns its weight.",
     "Each plan is a partition with A in the first group. Crossing links δ(p) contribute weight wₑ.",
     planEq("@sum_{e@in@delta(p)}w_e", true),
-    38,
+    "minimum-cut",
     "This cut maximizes crossing weight without fixing a source and sink.",
     "max cut",
   ],
 ];
 graphTypes.forEach(
-  ([title, param, u, desc, story, vars, eq, rel, link, alias], t) =>
+  ([id, title, param, u, desc, story, vars, eq, rel, link, alias]) => {
+    const t = slotFor(id) - slotFor("minimum-spanning-tree");
     entry(
+      id,
       "Networks",
       title,
       param,
@@ -289,5 +301,6 @@ graphTypes.forEach(
         return plans(A);
       },
       alias,
-    ),
+    );
+  },
 );

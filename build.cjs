@@ -107,13 +107,15 @@ function page(key) {
     url = origin + routeURL(key);
   let h = document.querySelector("h1").textContent;
   let title =
-    h +
-    (i >= 0
-      ? " — Model and Python Example"
-      : al
-        ? " — Interactive Guide"
-        : "") +
-    " | Optimization Atlas";
+    key === "library"
+      ? "Optimization Atlas | Interactive Operations Research Models"
+      : h +
+        (i >= 0
+          ? " — Model and Python Example"
+          : al
+            ? " — Interactive Guide"
+            : "") +
+        " | Optimization Atlas";
   let desc =
     i >= 0
       ? copy[i][0] +
