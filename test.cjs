@@ -5,6 +5,13 @@ const urls = [
   ...fs.readFileSync("dist/sitemap.xml", "utf8").matchAll(/<loc>(.*?)<\/loc>/g),
 ].map((m) => m[1]);
 assert.equal(new Set(urls).size, 168);
+const assets = ["atlas.js", "theme.css", "style.css"].map((file) => {
+  const bytes = fs.readFileSync("dist/" + file);
+  const version = require("node:crypto").createHash("sha256").update(bytes).digest("hex").slice(0, 16);
+  const path = "/" + file.replace(".", "." + version + ".");
+  assert.deepStrictEqual(fs.readFileSync("dist" + path), bytes);
+  return file.endsWith(".js") ? 'script[src="' + path + '"]' : 'link[href="' + path + '"]';
+});
 let links = 0,
   titles = new Set(),
   descriptions = new Set();
@@ -13,6 +20,7 @@ for (let url of urls) {
     { document: d, close } = parseHTML(
       fs.readFileSync("dist" + p + "index.html", "utf8"),
     );
+  for (const asset of assets) assert(d.querySelector(asset), url + " missing " + asset);
   assert.equal(d.querySelectorAll("h1").length, 1);
   assert.equal(
     d.querySelector("link[rel=canonical]").getAttribute("href"),
