@@ -17,6 +17,7 @@ function subsets(a) {
   return seq(2 ** a.length).map((m) => a.filter((_, i) => (m >> i) & 1));
 }
 function entry(
+  id,
   group,
   title,
   param,
@@ -30,13 +31,14 @@ function entry(
   build,
   aliases = "",
 ) {
-  let i = names.length;
-  names.push(title);
-  ids.push(title.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
-  families.push(group);
-  settings.push(param);
-  copy.push([summary, practice, vars, formula.replaceAll("@", "\\"), unit]);
-  relations.push([i, related, link]);
+  const i = slotFor(id);
+  if (ids[i] !== undefined) throw new Error("Duplicate registration: " + id);
+  names[i] = title;
+  ids[i] = id;
+  families[i] = group;
+  settings[i] = param;
+  copy[i] = [summary, practice, vars, formula.replaceAll("@", "\\"), unit];
+  relations.push([i, slotFor(related), link]);
   series[i] = { build, aliases };
 }
 function make(i, n) {

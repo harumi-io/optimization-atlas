@@ -25,10 +25,7 @@ const icon = (p, on = false) =>
   `<svg width="19" height="19" viewBox="0 0 24 24" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="${paths[p]}"/></svg>`;
 function loadSaved() {
   try {
-    const a = JSON.parse(localStorage.getItem("atlas-saved") || "[]");
-    return Array.isArray(a)
-      ? a.filter((i) => Number.isInteger(i) && i >= 0 && i < ids.length)
-      : [];
+    return readBookmarks(localStorage, ids);
   } catch {
     return [];
   }
@@ -41,7 +38,9 @@ let saved = loadSaved(),
   k,
   n;
 function save(i) {
-  saved = saved.includes(i) ? saved.filter((t) => t !== i) : saved.concat(i);
+  saved = saved.includes(ids[i])
+    ? saved.filter((t) => t !== ids[i])
+    : saved.concat(ids[i]);
   try {
     localStorage.setItem("atlas-saved", JSON.stringify(saved));
   } catch {
@@ -54,9 +53,9 @@ function save(i) {
 }
 function bookmark(i) {
   return (
-    icon("save", saved.includes(i)) +
+    icon("save", saved.includes(ids[i])) +
     " " +
-    (saved.includes(i) ? "Saved" : "Save")
+    (saved.includes(ids[i]) ? "Saved" : "Save")
   );
 }
 function draw(k, n, x, full = false) {
@@ -294,7 +293,7 @@ const thumbs = [];
 function cards() {
   let A = seq(names.length).filter(
     (i) =>
-      (page !== "saved" || saved.includes(i)) &&
+      (page !== "saved" || saved.includes(ids[i])) &&
       (filter === "All" || families[i] === filter) &&
       [
         ids[i],
@@ -318,7 +317,7 @@ function cards() {
   $("#cards").innerHTML =
     A.map(
       (i) =>
-        `<article class=card ${theme(i)}><a href="#${ids[i]}">${draw(i, settings[i][3], initial[i])}<div class=desc><div class=tag>${families[i]}</div><h3>${names[i]}</h3><p>${copy[i][0]}</p></div></a><button class=save aria-label="Save ${names[i]}" aria-pressed="${saved.includes(i)}" onclick="save(${i})">${icon("save", saved.includes(i))}</button></article>`,
+        `<article class=card ${theme(i)}><a href="#${ids[i]}">${draw(i, settings[i][3], initial[i])}<div class=desc><div class=tag>${families[i]}</div><h3>${names[i]}</h3><p>${copy[i][0]}</p></div></a><button class=save aria-label="Save ${names[i]}" aria-pressed="${saved.includes(ids[i])}" onclick="save(${i})">${icon("save", saved.includes(ids[i]))}</button></article>`,
     ).join("") ||
     `<div class=empty>${page === "saved" && !saved.length ? 'Bookmark a problem in the library to find it here. <a class=btn href="#library">Browse library</a>' : "No matches. <button class=btn onclick=\"filter='All';q='';library()\">Clear filters</button>"}</div>`;
   links();
@@ -505,8 +504,7 @@ function detail() {
   update(v);
   example();
 }
-const slug = (i) =>
-  ({ 0: "traveling-salesman", 9: "capacitated-vehicle-routing" })[i] || ids[i];
+const slug = (i) => (ids[i] === "tsp" ? "traveling-salesman" : ids[i]);
 function routeURL(t) {
   let [key, query] = t.split("?"),
     i = ids.indexOf(key);

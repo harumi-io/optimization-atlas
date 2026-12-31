@@ -1,5 +1,6 @@
 const routeTypes = [
   [
+    "capacitated-vehicle-routing",
     "Capacitated Vehicle Routing",
     ["Truck capacity", 3, 10, 5],
     "km",
@@ -7,10 +8,11 @@ const routeTypes = [
     "A depot dispatches identical trucks. Each store gets one delivery and every truck returns empty. Extra capacity can consolidate two short routes.",
     "For each customer i, select exactly one route serving it. A route r costs dᵣ km. Include only routes with load at most Q. Binary xᵣ dispatches that route.",
     "VRP CVRP",
-    0,
+    "tsp",
     "A single truck with enough capacity can follow a traveling salesman tour.",
   ],
   [
+    "vehicle-routing-with-time-windows",
     "Vehicle Routing with Time Windows",
     ["Latest arrival at C", 10, 42, 29],
     "km",
@@ -18,10 +20,11 @@ const routeTypes = [
     "A grocer accepts deliveries during fixed windows. Vehicles leave at time zero, wait for early arrivals and spend two minutes unloading at each stop. Travel takes one minute per km.",
     "Index i ranges over customers only. Routes r must meet every window and carry at most 7 units. Binary xᵣ activates a route of length dᵣ.",
     "VRPTW",
-    9,
+    "capacitated-vehicle-routing",
     "A feasible load can still miss an appointment. Time windows restrict the available routes.",
   ],
   [
+    "open-vehicle-routing",
     "Open Vehicle Routing",
     ["Van capacity", 3, 10, 6],
     "km",
@@ -29,10 +32,11 @@ const routeTypes = [
     "A carrier pays for outbound mileage only. Ending far from the depot can now save money even when it would be expensive on a round trip.",
     "Index i ranges over customers only. Each feasible route r starts at the depot, carries at most Q and ends at a customer. Binary xᵣ selects it.",
     "OVRP",
-    9,
+    "capacitated-vehicle-routing",
     "Removing the return leg changes both route costs and customer groupings.",
   ],
   [
+    "pickup-and-delivery",
     "Pickup and Delivery",
     ["Vehicle capacity", 3, 8, 5],
     "km",
@@ -40,11 +44,12 @@ const routeTypes = [
     "One courier collects three units at A for C and two at B for D. A larger vehicle may carry both at once. The tour begins and ends at the depot.",
     "At every prefix of a tour, load must lie between zero and capacity. Each pickup precedes its drop. Lₚ is route length.",
     "PDP",
-    0,
+    "tsp",
     "Pickup precedence and onboard capacity restrict the order of a tour.",
     "L_p",
   ],
   [
+    "orienteering",
     "Orienteering",
     ["Distance budget", 25, 86, 54],
     "reward points",
@@ -52,11 +57,12 @@ const routeTypes = [
     "An inspection team can skip low-priority visits. A distant site is worth including only if enough mileage remains to return to base.",
     "P contains closed tours within budget. Each visited site i earns reward rᵢ once.",
     "OP",
-    1,
+    "knapsack",
     "Visits earn rewards like knapsack items, but their combined travel cost depends on order.",
     "@sum_{i@in p} r_i",
   ],
   [
+    "prize-collecting-tsp",
     "Prize-Collecting TSP",
     ["Penalty per point", 1, 6, 2],
     "cost units",
@@ -64,11 +70,12 @@ const routeTypes = [
     "A service van pays one unit per km and a penalty for each missed account. The penalty scales with account priority. Staying at the depot is allowed.",
     "Lₚ is tour length, λ the penalty and rᵢ the priority of account i.",
     "PCTSP",
-    13,
+    "orienteering",
     "A penalty prices skipped stops where orienteering imposes a hard distance limit.",
     "L_p+@lambda@sum_{i@notin p}r_i",
   ],
   [
+    "bottleneck-tsp",
     "Bottleneck TSP",
     ["Stops", 2, 5, 5],
     "km on longest leg",
@@ -76,11 +83,12 @@ const routeTypes = [
     "An electric vehicle recharges at every visit. Range depends on the single longest stretch between chargers.",
     "Every route visits all active stops once and returns. Edge e has length dₑ.",
     "BTSP",
-    0,
+    "tsp",
     "The same tours compete on their longest edge instead of total distance.",
     "@max_{e@in p}d_e",
   ],
   [
+    "minimum-latency",
     "Minimum Latency",
     ["Priority of E", 1, 10, 4],
     "weighted minutes",
@@ -88,14 +96,16 @@ const routeTypes = [
     "A repair truck leaves at time zero and visits all customers. Site E has a higher cost of downtime. Service is instantaneous and each km takes one minute.",
     "Arrival tᵢₚ is cumulative travel to stop i on tour p. All weights wᵢ equal one except at E.",
     "traveling repairman",
-    0,
+    "tsp",
     "A short tour may still make an urgent customer wait until the last stop.",
     "@sum_i w_i t_{ip}",
   ],
 ];
 routeTypes.forEach(
-  ([title, param, unit, desc, practice, vars, alias, rel, link, score], t) => {
+  ([id, title, param, unit, desc, practice, vars, alias, rel, link, score]) => {
+    const t = slotFor(id) - slotFor("capacitated-vehicle-routing");
     entry(
+      id,
       "Routing",
       title,
       param,

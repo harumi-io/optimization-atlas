@@ -1,5 +1,6 @@
 const locationTypes = [
   [
+    "p-median",
     "P-Median",
     ["Depots to open", 1, 4, 2],
     "total distance",
@@ -7,11 +8,12 @@ const locationTypes = [
     "A distributor has budget for exactly P locations. Every customer uses a nearest open depot and demand is equal.",
     "Plan p opens P depots. Distance dᵢₚ is the nearest open distance for customer i.",
     "@sum_i d_{ip}",
-    3,
+    "facility-location",
     "A fixed depot count replaces the opening fee.",
     "k median",
   ],
   [
+    "p-center",
     "P-Center",
     ["Stations to open", 1, 4, 2],
     "maximum distance",
@@ -19,11 +21,12 @@ const locationTypes = [
     "Emergency responders care about their worst response distance. A station serving only one isolated customer may still be worth opening.",
     "Plan p opens P sites. Customer i travels distance dᵢₚ to the nearest open site.",
     "@max_i d_{ip}",
-    53,
+    "p-median",
     "The worst distance replaces the total, shifting priority to remote customers.",
     "minimax k center",
   ],
   [
+    "capacitated-facility-location",
     "Capacitated Facility Location",
     ["Customers per depot", 2, 6, 3],
     "cost units",
@@ -31,11 +34,12 @@ const locationTypes = [
     "Six stores each require one delivery slot. Opening a depot costs 75 and delivery costs one per distance unit. Capacity can force a store to use its second choice.",
     "Binary yⱼ opens a depot and xᵢⱼ assigns store i at cost dᵢⱼ. Each depot has Q slots.",
     "",
-    3,
+    "facility-location",
     "A slot limit couples the assignment decisions across customers.",
     "CFLP",
   ],
   [
+    "backup-coverage",
     "Backup Coverage",
     ["Service radius", 30, 125, 80],
     "customers with backup",
@@ -43,11 +47,12 @@ const locationTypes = [
     "A repair operator opens three bases. Each account counts only if two bases can reach it within the radius, so one base can be unavailable.",
     "Plan p opens three sites. Nᵢ contains sites in range of customer i.",
     "@sum_i @mathbf{1}(|p@cap N_i|@ge 2)",
-    8,
+    "maximum-coverage",
     "Customers need two nearby stations before they count.",
     "double coverage",
   ],
   [
+    "obnoxious-facility-location",
     "Obnoxious Facility Location",
     ["Required sites", 1, 4, 2],
     "minimum separation",
@@ -55,11 +60,12 @@ const locationTypes = [
     "A city places noisy equipment at a fixed number of candidate sites. Even one nearby household can rule out a site under a minimum separation policy.",
     "I contains all residents. Plan p contains the required number of sites. dᵢⱼ measures separation of resident i from site j.",
     "@min_{i@in I,@ j@in p} d_{ij}",
-    54,
+    "p-center",
     "Both optimize extreme distances. A nuisance facility should be far from residents.",
     "maximin dispersion",
   ],
   [
+    "hub-location",
     "Hub Location",
     ["Inter-hub discount (%)", 0, 90, 40],
     "transport cost",
@@ -67,14 +73,16 @@ const locationTypes = [
     "Six terminals exchange freight. Each shipment can use any ordered pair of open hubs, including the same hub twice. Consolidation discounts only the middle leg.",
     "Plan p opens two hubs. For shipment i to j, hᵢⱼ is its cheapest path through those hubs. Distance between hubs is discounted and rounded before multiplying by volume v.",
     "@sum_{i,j}v_{ij}h_{ij}(p)",
-    53,
+    "p-median",
     "Hub models account for both shipment endpoints and the transfer between facilities.",
     "p hub median",
   ],
 ];
 locationTypes.forEach(
-  ([title, param, u, desc, story, vars, eq, rel, link, alias], t) =>
+  ([id, title, param, u, desc, story, vars, eq, rel, link, alias]) => {
+    const t = slotFor(id) - slotFor("p-median");
     entry(
+      id,
       "Location",
       title,
       param,
@@ -188,5 +196,6 @@ locationTypes.forEach(
         );
       },
       alias,
-    ),
+    );
+  },
 );

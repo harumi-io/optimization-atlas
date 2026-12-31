@@ -54,3 +54,19 @@ Run `node tests/sliders.cjs` after building to check the rendered results of all
 The official site uses the GitHub integration with production branch `main`, project root at the repository root, build command `npm run pages` and output directory `dist`. Use Node 24. A failed check stops the build. GitHub Actions separately runs numerical verification.
 
 The Pages command targets https://atlas.harumi.io and includes the reserved Harumi artwork. For forks, use `npm run check` and set `ATLAS_ORIGIN` to your own site origin. The normal build uses the text title and CSS illustration.
+
+## Catalog and bookmarks
+
+Problem IDs are independent of display titles. The append-only slot list in
+`src/catalog.js` bridges the numeric model code and persistent IDs. Family
+files can register in any order. Keep the original slot assignments, since
+the solver implementations, notes, labs and finder still use them internally.
+The first 59 slots decode old browser bookmarks. On first read, valid numeric
+bookmarks become IDs in the same local storage key. If storage is read-only,
+they remain available in memory. This migration runs locally on each device.
+
+`npm test` checks the legacy mapping, reversed family registration order and
+read-only storage. For the browser smoke test, build first, install Python
+Playwright and run `python tests/browser.py`. Set CHROMIUM to a Chrome or
+Chromium executable, or install a browser with `python -m playwright install chromium`.
+The test serves dist on loopback and uses isolated profiles at 390 and 1280 px.
