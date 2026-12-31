@@ -1104,3 +1104,4 @@ header .top nav {display:grid;grid-template-columns:repeat(4,auto);gap:0 6px;fon
 header .top nav a {padding:5px 0}
 header .top nav .language {justify-self:end;grid-column:4}
 }
+.lesson-bar details {margin:10px 0}.lesson-bar summary,.lesson-bar label {cursor:pointer}.lesson-bar input {accent-color:var(--oxide)}

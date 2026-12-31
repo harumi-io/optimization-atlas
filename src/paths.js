@@ -350,9 +350,43 @@ function lessonBar(key) {
     (t) => t[0] === new URLSearchParams(location.search).get("path"),
   );
   const step = track?.[3].find((s) => s[0] === key);
-  if (step)
-    main.insertAdjacentHTML(
-      "afterbegin",
-      `<aside class="wrap lesson-bar"><a class=textlink href="${routeURL(pathRoot + "/" + track[0])}">← ${track[1]}</a><p>${step[1]}</p></aside>`,
-    );
+  if (!step) return;
+  const done = pathProgress(track);
+  main.insertAdjacentHTML(
+    "afterbegin",
+    `<aside class="wrap lesson-bar"><a class=textlink href="${routeURL(pathRoot + "/" + track[0])}">← ${track[1]}</a>
+  <p>${step[1]}</p><details><summary>${lang("Check your reasoning", "Conferir raciocínio")}</summary><p>${step[2]}</p></details>
+  <div class=flex><label><input type=checkbox id=complete-lesson ${done.has(key) ? "checked" : ""}> ${lang("Completed", "Concluída")}</label><span id=next-lesson aria-live=polite></span></div></aside>`,
+  );
+  const box = $("#complete-lesson"),
+    target = $("#next-lesson");
+  function displayNext() {
+    target.replaceChildren();
+    if (!done.has(key)) return;
+    const next = track[3].find(([id]) => !done.has(id));
+    target.innerHTML = next
+      ? `<a class=textlink href="${routeURL(next[0])}?path=${track[0]}">${lang("Next", "Próxima")} · ${lessonName(next[0])} →</a>`
+      : lang("Path complete!", "Trilha concluída!");
+  }
+  box.onchange = () => {
+    const latest = pathProgress(track);
+    if (box.checked) latest.add(key);
+    else latest.delete(key);
+    try {
+      localStorage.setItem(
+        "atlas-path-" + track[0],
+        JSON.stringify([...latest]),
+      );
+      done.clear();
+      latest.forEach((id) => done.add(id));
+      displayNext();
+    } catch {
+      box.checked = done.has(key);
+      target.textContent = lang(
+        "Progress could not be saved.",
+        "Não foi possível salvar o progresso.",
+      );
+    }
+  };
+  displayNext();
 }

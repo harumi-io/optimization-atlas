@@ -198,7 +198,73 @@ function portuguese(s) {
       (_, f) => " · " + wordsBR[f],
     );
 }
+const dataLabelsBR = {
+  Bundles: "Combinações",
+  Capacity: "Capacidade",
+  Costs: "Custos",
+  Customers: "Clientes",
+  Days: "Dias",
+  Demand: "Demanda",
+  Distances: "Distâncias",
+  Due: "Prazos",
+  Durations: "Durações",
+  Fee: "Taxa",
+  Grades: "Teores",
+  Groups: "Grupos",
+  Hours: "Horas",
+  "Initial Age": "Idade inicial",
+  Intervals: "Intervalos",
+  Labor: "Mão de obra",
+  Links: "Ligações",
+  "Load Changes": "Variações de carga",
+  Loads: "Cargas",
+  Machine: "Máquina",
+  "Machine Limit": "Limite da máquina",
+  "Machine Order": "Ordem das máquinas",
+  Margin: "Margem",
+  Nodes: "Nós",
+  Price: "Preço",
+  Priorities: "Prioridades",
+  Rates: "Taxas",
+  Reductions: "Reduções",
+  Rewards: "Recompensas",
+  "Sales Limit": "Limite de vendas",
+  Salvage: "Valor residual",
+  Scoops: "Medidas",
+  Setup: "Preparação",
+  Shipments: "Remessas",
+  Sites: "Locais",
+  Sizes: "Tamanhos",
+  Staff: "Equipe",
+  Times: "Tempos",
+  "Unit Cost": "Custo unitário",
+  Values: "Valores",
+  Volume: "Volume",
+  Weeks: "Semanas",
+  Weights: "Pesos",
+  Windows: "Janelas",
+};
 const messagesBR = [
+  [
+    "A and C use M1 then M2, B uses M2 then M1",
+    "A e C passam por M1 e depois por M2. B segue a ordem inversa",
+  ],
+  [
+    "Highlighted links belong to the solution.",
+    "As ligações destacadas fazem parte da solução.",
+  ],
+  ["Search budget reached.", "Limite de busca atingido."],
+  [
+    "The best tour matches the exact benchmark.",
+    "A melhor rota atingiu o ótimo exato.",
+  ],
+  [
+    "A shorter tour exists. Try a different setting or seed.",
+    "Existe uma rota mais curta. Experimente outro parâmetro ou outra semente.",
+  ],
+  ["1 of eight children mutated.", "Um dos oito descendentes sofreu mutação."],
+  ["1 random reversals.", "1 inversão aleatória."],
+
   ["Start at the origin", "Comece na origem"],
   ["Pivot again", "Faça outro pivô"],
   ["Optimal corner", "Vértice ótimo"],
@@ -245,7 +311,7 @@ const messagesBR = [
   [" as the incumbent.", " como melhor solução."],
   [
     "Even a fractional fill cannot beat the best feasible value. Prune this branch.",
-    "Nem a solução fracionária supera o melhor valor viável. Pode este ramo.",
+    "Nem a solução fracionária supera o melhor valor viável. Descarte este ramo.",
   ],
   ["All branches are closed.", "Todos os ramos foram encerrados."],
   ["Evaluate courier only", "Avalie só a entrega externa"],
@@ -491,8 +557,9 @@ const messagesBR = [
     "Hubs share a transfer link.",
     "Os hubs compartilham uma ligação de transferência.",
   ],
-];
+].sort(([a], [b]) => b.length - a.length);
 function uiText(s, dynamic) {
+  if (dynamic && Object.hasOwn(dataLabelsBR, s)) return dataLabelsBR[s];
   let label = portuguese(s);
   if (dynamic)
     for (const [en, br] of messagesBR)
