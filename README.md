@@ -73,6 +73,14 @@ The test serves dist on loopback and uses isolated profiles at 390 and 1280 px.
 
 ### Learning paths and languages
 
-Open `/learning-paths/` or `/pt-br/learning-paths/` to explore four five-step courses. Each step links to an interactive example with a question and an answer to reveal. Completion is self-reported and stored locally in this browser, shared across both languages on the same origin. Clearing site data resets it.
+Open `/learning-paths/` or `/pt-br/learning-paths/` to explore eight five-step courses and a facility location elective. Each step links to an interactive example with a question and an answer to reveal. Completion is self-reported and stored locally in this browser, shared across both languages on the same origin. Clearing site data resets it.
 
 The English URLs stay stable. Brazilian Portuguese pages use the same slugs under `/pt-br/`. Both editions are statically generated with canonical URLs and alternate language links. Keep the stable lesson IDs in `src/paths.js`. Update `src/pt-content.js` for translated model and lab content and `src/locale.js` for controls and dynamic messages. Equations, downloadable code and bibliographic titles retain their original notation or language.
+
+Each course includes prerequisites, a learning objective and two auto-graded numerical questions. The assessment runs locally, gives feedback and is separate from self-reported progress. It is intended for practice, not secure grading. Course data and assessments live in `src/courses.js`.
+
+### Linear programming lab
+
+Visit `/linear-programming/` or `/pt-br/linear-programming/`. The two-variable maximization example supports five adjustable values and draggable capacity lines. It compares feasible vertices with a primal simplex tableau, shows dual prices and gives one-at-a-time RHS sensitivity ranges for the final basis. Two separate fixed examples illustrate infeasibility and unboundedness by contradiction and an improving ray. These examples do not use phase I. This is not a general LP solver.
+
+`node tests/linear.cjs` checks all 129,792 slider configurations and samples the sensitivity endpoints. Browser tests include the drag interaction, language switching and assessment retries.

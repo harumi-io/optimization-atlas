@@ -1231,7 +1231,7 @@ const labs = (() => {
   }
   function home() {
     document.title = lang("Algorithms","Algoritmos")+" | Optimization Atlas";
-    main.innerHTML = `<section class=hero><div class=wrap><h1>Algorithms</h1><p>Follow each decision, change the inputs and see how 16 optimization algorithms work.</p></div></section><div class="wrap page"><h2>Exact methods, relaxations and bounds</h2><div class="grid labgrid"></div><h2>Metaheuristics</h2><p>Explore eight approaches to the same eight-stop tour.</p><div class="grid labgrid"></div><div id=compare></div></div>`;
+    main.innerHTML = `<section class=hero><div class=wrap><h1>Algorithms</h1><p>Follow each decision, change the inputs and see how 16 optimization algorithms work.</p></div></section><div class="wrap page"><a class="btn on" href="${routeURL(linearLab.key)}">${linearLab.title} →</a><h2>Exact methods, relaxations and bounds</h2><div class="grid labgrid"></div><h2>Metaheuristics</h2><p>Explore eight approaches to the same eight-stop tour.</p><div class="grid labgrid"></div><div id=compare></div></div>`;
     document.querySelectorAll(".labgrid").forEach(
       (el, j) =>
         (el.innerHTML = (

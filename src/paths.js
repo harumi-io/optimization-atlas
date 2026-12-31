@@ -280,6 +280,7 @@ function pathProgress(track) {
   }
 }
 function lessonName(id) {
+  if(id===linearLab.key)return linearLab.title;
   return id.startsWith("algorithms/")
     ? labs.catalog.find((a) => a[1] === id.split("/")[1])[0]
     : names[slotFor(id)];
@@ -303,16 +304,17 @@ function pathsPage() {
   const track = tracks.find((t) => pathRoot + "/" + t[0] === page);
   const heading = lang("Learning paths", "Trilhas de aprendizagem");
   if (!track) {
-    main.innerHTML = `<section class="hero"><div class="wrap"><h1>${heading}</h1><p>${lang("Choose a goal. Try each model, then check your reasoning. Progress stays in this browser.", "Escolha um objetivo, experimente cada modelo e confira seu raciocínio. O progresso fica neste navegador.")}</p></div></section><div class="wrap path-grid">${tracks
+    main.innerHTML = `<section class="hero"><div class="wrap"><h1>${heading}</h1><p>${lang("Choose a goal. Try each model, then check your reasoning. Progress stays in this browser.", "Escolha um objetivo, experimente cada modelo e confira seu raciocínio. O progresso fica neste navegador.")}</p></div></section><div class="wrap course-intro"><a class="btn on" href="${routeURL(linearLab.key)}">${linearLab.title} →</a></div><div class="wrap path-grid">${tracks
       .map((t, i) => {
         const done = pathProgress(t);
-        return `<a class="path-card" style="--wash:var(--${["dew", "shell", "mist", "dew"][i]})" href="${routeURL(pathRoot + "/" + t[0])}"><h2>${t[1]}</h2><p>${t[2]}</p>${progressLabel(t, done)}<strong>${done.size === t[3].length ? lang("Review", "Revisar") : done.size ? lang("Continue", "Continuar") : lang("Start", "Começar")} →</strong></a>`;
+        return `<a class="path-card" style="--wash:var(--${["dew", "shell", "mist"][i%3]})" href="${routeURL(pathRoot + "/" + t[0])}"><small>${courseTag(i)}</small><h2>${t[1]}</h2><p>${t[2]}</p>${progressLabel(t, done)}<strong>${done.size === t[3].length ? lang("Review", "Revisar") : done.size ? lang("Continue", "Continuar") : lang("Start", "Começar")} →</strong></a>`;
       })
       .join("")}</div>`;
     return;
   }
   const done = pathProgress(track);
-  main.innerHTML = `<div class="wrap page syllabus"><a class=textlink href="${routeURL(pathRoot)}">← ${heading}</a><h1>${track[1]}</h1><p class=lead>${track[2]}</p><div id=progress aria-live=polite></div><ol>${track[3].map(([id, q, a], j) => `<li><h2><a href="${routeURL(id)}?path=${track[0]}">${lessonName(id)} ↗</a></h2><p>${q}</p><details><summary>${lang("Check your reasoning", "Conferir raciocínio")}</summary><p>${a}</p></details><label><input type=checkbox data-step="${j}" ${done.has(id) ? "checked" : ""}> ${lang("Completed", "Concluída")}</label></li>`).join("")}</ol></div>`;
+  main.innerHTML = `<div class="wrap page syllabus"><a class=textlink href="${routeURL(pathRoot)}">← ${heading}</a><h1>${track[1]}</h1><p class=lead>${track[2]}</p><div class=course-req><strong>${lang("Prerequisites","Pré-requisitos")}</strong> · ${courseInfo[track[0]][0]}</div><div id=progress aria-live=polite></div><ol>${track[3].map(([id, q, a], j) => `<li><h2><a href="${routeURL(id)}?path=${track[0]}">${lessonName(id)} ↗</a></h2><p>${q}</p><details><summary>${lang("Check your reasoning", "Conferir raciocínio")}</summary><p>${a}</p></details><label><input type=checkbox data-step="${j}" ${done.has(id) ? "checked" : ""}> ${lang("Completed", "Concluída")}</label></li>`).join("")}</ol><section id=course-test></section></div>`;
+  courseTest(track);
   function refresh() {
     const next = track[3].find((s) => !done.has(s[0]));
     $("#progress").innerHTML =
