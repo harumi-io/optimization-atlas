@@ -62,6 +62,15 @@ write(
   "dist/404.html",
   '<!doctype html><html lang="en"><meta charset="utf-8"><title>Page not found</title><h1>Page not found</h1><a href="/">Optimization Atlas</a></html>',
 );
+// Keep legacy URLs for cached HTML. New pages request the exact assets built with them.
+const { createHash } = require("node:crypto");
+for (const file of ["atlas.js", "theme.css", "style.css"]) {
+  const bytes = fs.readFileSync("dist/" + file);
+  const version = createHash("sha256").update(bytes).digest("hex").slice(0, 16);
+  const asset = file.replace(".", "." + version + ".");
+  write("dist/" + asset, bytes);
+  template = template.replace('"' + file + '"', '"/' + asset + '"');
+}
 const kdir = "node_modules/katex/dist/";
 for (let f of ["katex.min.js", "katex.min.css", "fonts"])
   fs.cpSync(kdir + f, "dist/" + f, { recursive: true });
