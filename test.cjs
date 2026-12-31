@@ -4,7 +4,7 @@ const fs = require("node:fs"),
 const urls = [
   ...fs.readFileSync("dist/sitemap.xml", "utf8").matchAll(/<loc>(.*?)<\/loc>/g),
 ].map((m) => m[1]);
-assert.equal(new Set(urls).size, 79);
+assert.equal(new Set(urls).size, 168);
 let links = 0,
   titles = new Set(),
   descriptions = new Set();
@@ -18,6 +18,16 @@ for (let url of urls) {
     d.querySelector("link[rel=canonical]").getAttribute("href"),
     url,
   );
+  const br=p.startsWith("/pt-br/");
+  assert.equal(d.documentElement.lang,br?"pt-BR":"en");
+  for(const lang of ["en","pt-BR","x-default"]){
+    const alt=d.querySelector('link[hreflang="'+lang+'"]');
+    assert.equal(alt.getAttribute("href"),new URL((lang==="pt-BR"?"/pt-br":"")+p.replace(/^\/pt-br\//,"/"),url).href);
+  }
+  for(const a of d.querySelectorAll('a[href^="/"]:not(.language)')){
+    const href=a.getAttribute("href");
+    if(href!=="/notices/")assert.equal(href.startsWith("/pt-br/"),br,url+" -> "+href);
+  }
   titles.add(d.title);
   descriptions.add(
     d.querySelector("meta[name=description]").getAttribute("content"),
@@ -43,8 +53,8 @@ for (let url of urls) {
     assert(d.querySelectorAll('a[href^="/algorithms/"]').length > 1, url);
   close();
 }
-assert.equal(titles.size, 79);
-assert.equal(descriptions.size, 79);
+assert.equal(titles.size, 168);
+assert.equal(descriptions.size, 168);
 console.log(
   "URLs, links, titles, descriptions",
   urls.length,

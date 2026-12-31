@@ -70,3 +70,9 @@ read-only storage. For the browser smoke test, build first, install Python
 Playwright and run `python tests/browser.py`. Set CHROMIUM to a Chrome or
 Chromium executable, or install a browser with `python -m playwright install chromium`.
 The test serves dist on loopback and uses isolated profiles at 390 and 1280 px.
+
+### Learning paths and languages
+
+Open `/learning-paths/` or `/pt-br/learning-paths/` to explore four five-step courses. Each step links to an interactive example with a question and an answer to reveal. Completion is self-reported and stored locally in this browser, shared across both languages on the same origin. Clearing site data resets it.
+
+The English URLs stay stable. Brazilian Portuguese pages use the same slugs under `/pt-br/`. Both editions are statically generated with canonical URLs and alternate language links. Keep the stable lesson IDs in `src/paths.js`. Update `src/pt-content.js` for translated model and lab content and `src/locale.js` for controls and dynamic messages. Equations, downloadable code and bibliographic titles retain their original notation or language.

@@ -16,5 +16,8 @@
   "finder",
   "export",
   "bookmarks",
+  "paths",
+  "pt-content",
+  "locale",
   "app"
 ]

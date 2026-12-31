@@ -45,17 +45,17 @@ function save(i) {
     localStorage.setItem("atlas-saved", JSON.stringify(saved));
   } catch {
     alert(
-      "Bookmarks are available only on this page because browser storage is disabled.",
+      lang("Bookmarks are available only on this page because browser storage is disabled.","O armazenamento está desativado. Os favoritos só ficarão disponíveis nesta página."),
     );
   }
   if (k < 0) cards();
-  else $("#bookmark").innerHTML = bookmark(i);
+  else {$("#bookmark").innerHTML = bookmark(i);localize($("#bookmark"));}
 }
 function bookmark(i) {
   return (
     icon("save", saved.includes(ids[i])) +
     " " +
-    (saved.includes(ids[i]) ? "Saved" : "Save")
+    (saved.includes(ids[i]) ? lang("Saved","Salvo") : lang("Save","Salvar"))
   );
 }
 function draw(k, n, x, full = false) {
@@ -299,12 +299,14 @@ function cards() {
         ids[i],
         names[i],
         families[i],
+        familyLabel(families[i]),
+        englishNames[i],
         series[i]?.aliases,
         ...copy[i].slice(0, 2),
       ]
         .join(" ")
-        .toLowerCase()
-        .includes(q.trim().toLowerCase()),
+        .normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+        .includes(q.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()),
   );
   for (let i of A)
     if (!initial[i]) {
@@ -321,11 +323,13 @@ function cards() {
     ).join("") ||
     `<div class=empty>${page === "saved" && !saved.length ? 'Bookmark a problem in the library to find it here. <a class=btn href="#library">Browse library</a>' : "No matches. <button class=btn onclick=\"filter='All';q='';library()\">Clear filters</button>"}</div>`;
   links();
+  localize(main);
 }
 function library() {
   main.innerHTML = `<section class=hero><div class=wrap><h1>${page === "saved" ? "Saved problems" : "Optimization Atlas"}</h1><p>${page === "saved" ? "Your bookmarks on this device." : "Explore 59 optimization problems through interactive models and real-world applications."}</p><label class=search>${icon("search")}<input type=search aria-label="Search problems" placeholder="Search problems, applications..." oninput="q=this.value;cards()"><kbd>/</kbd></label><a href='/problem-finder/' class='findlink'>Not sure what to search for? <u>Try Problem Finder</u></a></div></section><div class=wrap><div class=bar><div class=filters>${["All", ...new Set(families)].map((f) => `<button class="${f === filter ? "on" : ""}" onclick="filter='${f}';library()">${f === "All" ? "All problems" : f}</button>`).join("")}</div><div class=switch>${["grid", "list"].map((t) => `<button aria-label="${t} view" class="${layout === t ? "on" : ""}" onclick="layout='${t}';library()">${icon(t)}</button>`).join("")}</div></div><div id=count class=muted></div><div id=cards></div></div>`;
   $("input").value = q;
   cards();
+  localize(main);
 }
 function mapView() {
   let i = ids.indexOf(page.split("/")[1]);
@@ -379,6 +383,7 @@ function example() {
   $("#examples").innerHTML =
     `<div class=tabs>${libs.map((l, i) => `<button class="${tool === i ? "on" : ""}" onclick="tool=${i};example()">${l}</button>`).join("")}</div><p>${M.options ? "The browser generates feasible candidates first. The scripts select a precomputed alternative for this instance only. Changing a JSON parameter alone will not regenerate candidates. The JSON lists the alternatives and the solver selects the best one. " : M.routes ? "The browser has already priced routes. The JSON contains the cheapest feasible route for each reachable customer subset. " : ""}Save both files together. Change the slider and download a fresh file to change the scenario. The JSON contains the binary objective and constraint rows for the current slider setting.</p><div class=tabs><button class="btn on" onclick="download('json')">Instance (.json)</button><button class=btn onclick="download('py')">Script (.py)</button></div><pre></pre>`;
   $("#examples pre").textContent = code();
+  localize($("#examples"));
 }
 function update(v) {
   n = +v;
@@ -473,6 +478,7 @@ function update(v) {
     "</h3><p>" +
     info +
     "</p>";
+  localize($("#inputs"));localize($("#result"));
 }
 function detail() {
   let [label, l, h, v] = settings[k],
@@ -489,7 +495,7 @@ function detail() {
   $("#tex").textContent = tex;
   $("#latex").onclick = () => {
     $("#tex").hidden = !$("#tex").hidden;
-    $("#latex").textContent = $("#tex").hidden ? "Show LaTeX" : "Hide LaTeX";
+    $("#latex").textContent = $("#tex").hidden ? lang("Show LaTeX","Mostrar LaTeX") : lang("Hide LaTeX","Ocultar LaTeX");
   };
   if (rules[k]) {
     $("#tex").insertAdjacentHTML(
@@ -506,6 +512,10 @@ function detail() {
 }
 const slug = (i) => (ids[i] === "tsp" ? "traveling-salesman" : ids[i]);
 function routeURL(t) {
+  return (pt ? "/pt-br" : "") + baseRoute(t);
+}
+function baseRoute(t) {
+  if(t === pathRoot || tracks.some(a=>t===pathRoot+"/"+a[0]))return "/"+t+"/";
   let [key, query] = t.split("?"),
     i = ids.indexOf(key);
   if (i >= 0) return "/problems/" + slug(i) + "/";
@@ -585,13 +595,22 @@ function route() {
   if (page.startsWith("algorithms/") && location.search)
     page += location.search;
   k = ids.indexOf(page);
-  $("nav").innerHTML = ["library", "finder", "algorithms", "map", "saved"]
+  $("nav").innerHTML = ["library",pathRoot, "finder", "algorithms", "map", "saved"]
     .map(
       (t, i) =>
-        `<a class="${page.split("/")[0] === t || (!i && k >= 0) ? "active" : ""}" href="${routeURL(t)}">${icon(["grid", "search", "alg", "map", "save"][i])}${["Library", "Problem Finder", "Algorithms", "Map", "Saved"][i]}</a>`,
+        `<a class="${page.split("/")[0] === t || (!i && k >= 0) ? "active" : ""}" href="${routeURL(t)}">${icon(["grid","list", "search", "alg", "map", "save"][i])}${["Library", lang("Learning paths","Trilhas"), "Problem Finder", "Algorithms", "Map", lang("Saved","Favoritos")][i]}</a>`,
     )
     .join("");
-  if (page === "finder") finder.show();
+  const langLink=document.createElement("a");
+  langLink.className="language";
+  langLink.hreflang=lang("pt-BR","en");
+  langLink.lang=langLink.hreflang;
+  langLink.href=(pt?"":"/pt-br")+baseRoute(document.body.dataset.page || "library")+location.search+location.hash;
+  langLink.textContent=lang("PT-BR","EN");
+  langLink.setAttribute("aria-label",lang("Português do Brasil","English"));
+  $("nav").append(langLink);
+  if(page.split("/")[0]===pathRoot) pathsPage();
+  else if (page === "finder") finder.show();
   else if (page.split("/")[0] === "algorithms") {
     labs.open(page);
     let j = labs.catalog.findIndex(
@@ -604,6 +623,8 @@ function route() {
   } else if (page.split("/")[0] === "map") mapView();
   else library();
   links();
+  lessonBar(document.body.dataset.page);
+  localize(document.body);
   window.scrollTo(0, 0);
 }
 window.onhashchange = route;

@@ -98,6 +98,7 @@ const finder = (() => {
           ...new Set([
             ...line.split("|"),
             normalize(names[i]).trim(),
+            normalize(englishNames[i]).trim(),
             ...(series[i]?.aliases || "")
               .split(" ")
               .filter((a) => /^[A-Z]{3,}$/.test(a))
@@ -119,6 +120,7 @@ const finder = (() => {
     return result.slice(0, 4);
   }
   function methodNote(i, k) {
+    if(pt) return labs.catalog[i][3];
     const general = [
       "Solve a continuous linear model by pivoting between feasible bases.",
       "Use relaxation bounds to eliminate unpromising integer choices.",
@@ -180,11 +182,13 @@ const finder = (() => {
           : a.some((v) => v.i === 27)
             ? "Check whether offcuts can be reused and whether the blade consumes material. The example assumes negligible saw width."
             : "Check the units, time horizon and hard limits before using the sample formulation.";
-      box.innerHTML = `<h2>Suggested models</h2><p>These examples match parts of your description. Combine their constraints where needed.</p>${a.map(({ i, hits }, j) => `<article class="match" ${theme(i)}><div class=tag>${j ? "Related decision" : "Closest match"} · ${families[i]}</div><h3><a class=textlink href="${routeURL(ids[i])}">${names[i]}</a></h3><p>${copy[i][0]}</p><span class=muted>Matched terms · ${hits.join(", ")}</span></article>`).join("")}<p class=fcheck>${note}</p><h3>Methods to explore</h3><p>${algos.length ? "Starting points for " + names[mainId] + ". The walkthroughs use small teaching examples." : "Related examples for the " + families[mainId].toLowerCase() + " family"}</p>${picks.map((i) => `<p><a class=textlink href="/algorithms/${labs.catalog[i][1]}/">${labs.catalog[i][0]}</a> · ${methodNote(i, mainId)}</p>`).join("")}`;
+      if(pt)note="Confira as unidades, o horizonte de planejamento e os limites obrigatórios antes de adaptar a formulação.";
+      box.innerHTML = `<h2>Suggested models</h2><p>These examples match parts of your description. Combine their constraints where needed.</p>${a.map(({ i, hits }, j) => `<article class="match" ${theme(i)}><div class=tag>${j ? "Related decision" : "Closest match"} · ${families[i]}</div><h3><a class=textlink href="${routeURL(ids[i])}">${names[i]}</a></h3><p>${copy[i][0]}</p><span class=muted>Matched terms · ${hits.join(", ")}</span></article>`).join("")}<p class=fcheck>${note}</p><h3>Methods to explore</h3><p>${pt ? "Métodos relacionados a " + names[mainId] + "." : algos.length ? "Starting points for " + names[mainId] + ". The walkthroughs use small teaching examples." : "Related examples for the " + families[mainId].toLowerCase() + " family"}</p>${picks.map((i) => `<p><a class=textlink href="/algorithms/${labs.catalog[i][1]}/">${labs.catalog[i][0]}</a> · ${methodNote(i, mainId)}</p>`).join("")}`;
     }
     $("#findform").onsubmit = (e) => {
       e.preventDefault();
       find();
+      localize(box);
       box.scrollIntoView({ block: "start" });
     };
     $("#findform").onreset = () => (box.innerHTML = "");
@@ -194,7 +198,8 @@ const finder = (() => {
         (b.onclick = () => {
           field.value = examples[b.dataset.i];
           find();
-          box.scrollIntoView({ block: "start" });
+          localize(box);
+      box.scrollIntoView({ block: "start" });
         }),
     );
   }
